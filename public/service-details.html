@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Details | ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack"></i> ServiceHub
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <a href="/" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Home</a>
+                    <a href="/services.html"
+                        class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Services</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <!-- ... -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Loader -->
+    <main class="flex-grow pt-32 pb-16 flex items-center justify-center min-h-[60vh]" id="loading-state">
+        <div class="loader w-12 h-12"></div>
+    </main>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-28 pb-16 hidden" id="service-content">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="flex text-sm text-slate-500 mb-8 animate-fade-up">
+                <a href="/services.html" class="hover:text-blue-600">Services</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-900 font-medium" id="bc-name">Details</span>
+            </nav>
+
+            <div
+                class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-fade-up delay-100">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+
+                    <!-- Image Side -->
+                    <div class="h-64 md:h-full relative">
+                        <img id="service-img" src="" alt="Service" class="w-full h-full object-cover absolute inset-0">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-8 md:hidden">
+                            <h1 id="service-title-mobile" class="text-3xl font-extrabold text-white"></h1>
+                        </div>
+                    </div>
+
+                    <!-- Content Side -->
+                    <div class="p-8 md:p-12 flex flex-col">
+                        <div class="hidden md:block">
+                            <h1 id="service-title" class="text-4xl font-extrabold text-slate-900 mb-2"></h1>
+                            <div
+                                class="inline-block bg-blue-50 text-blue-600 px-4 py-1.5 rounded-full font-bold text-lg mb-6">
+                                $<span id="service-price"></span>
+                            </div>
+                        </div>
+
+                        <div class="md:hidden mb-6">
+                            <div
+                                class="inline-block bg-blue-50 text-blue-600 px-4 py-1.5 rounded-full font-bold text-lg mt-4">
+                                $<span id="service-price-mobile"></span>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-900 mb-4">Description</h3>
+                        <p id="service-desc" class="text-slate-600 mb-8 leading-relaxed"></p>
+
+                        <h3 class="text-xl font-bold text-slate-900 mb-4">What's Included / Benefits</h3>
+                        <ul id="service-benefits" class="space-y-3 mb-10 text-slate-600">
+                            <!-- Injected by JS -->
+                        </ul>
+
+                        <div class="mt-auto pt-8 border-t border-slate-100">
+                            <a id="book-btn" href="#"
+                                class="block w-full py-4 bg-blue-600 text-white text-center font-bold text-lg rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 transform hover:-translate-y-1">
+                                Book Appointment <i class="fa-solid fa-calendar-check ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 ServiceHub.</p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const serviceId = urlParams.get('id');
+
+            if (!serviceId) {
+                window.location.href = '/services.html';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/services');
+                const services = await res.json();
+                const service = services.find(s => s.id == serviceId);
+
+                if (!service) {
+                    showToast('Service not found', 'error');
+                    setTimeout(() => window.location.href = '/services.html', 2000);
+                    return;
+                }
+
+                // Populate data
+                document.getElementById('bc-name').textContent = service.name;
+
+                document.getElementById('service-img').src = service.image;
+                document.getElementById('service-title').textContent = service.name;
+                document.getElementById('service-title-mobile').textContent = service.name;
+
+                document.getElementById('service-price').textContent = service.price;
+                document.getElementById('service-price-mobile').textContent = service.price;
+
+                document.getElementById('service-desc').textContent = service.description;
+
+                const benefitsList = document.getElementById('service-benefits');
+                service.benefits.forEach(b => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start';
+                    li.innerHTML = `<i class="fa-solid fa-check-circle text-green-500 mt-1 mr-3 text-lg"></i> <span>${b}</span>`;
+                    benefitsList.appendChild(li);
+                });
+
+                document.getElementById('book-btn').href = `/booking.html?serviceId=${service.id}`;
+
+                // Swap visibility
+                document.getElementById('loading-state').classList.add('hidden');
+                document.getElementById('service-content').classList.remove('hidden');
+
+            } catch (e) {
+                showToast('Error loading details', 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>

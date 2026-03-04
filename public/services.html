@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services | ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack"></i> ServiceHub
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <a href="/" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Home</a>
+                    <a href="/services.html" class="text-blue-600 font-medium transition-colors">Services</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <a href="/"
+                    class="block px-3 py-2 text-base font-medium text-slate-700 hover:text-blue-600 hover:bg-slate-50 rounded-md">Home</a>
+                <a href="/services.html"
+                    class="block px-3 py-2 text-base font-medium text-blue-600 hover:bg-slate-50 rounded-md">Services</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200 pt-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900">Our Services</h1>
+            <p class="mt-4 text-lg text-slate-600">Find the perfect professional for your home needs.</p>
+
+            <!-- Search Bar -->
+            <div class="max-w-xl mx-auto mt-8 relative">
+                <input type="text" id="search-input" placeholder="Search for plumbers, cleaning, etc..."
+                    class="w-full pl-12 pr-4 py-4 rounded-full border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none shadow-sm text-lg">
+                <i
+                    class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="flex-grow py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="col-span-1 md:col-span-2 lg:col-span-3 flex justify-center py-12">
+                    <div class="loader"></div>
+                </div>
+            </div>
+            <!-- No Results -->
+            <div id="no-results" class="hidden text-center py-12 animate-fade-up">
+                <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-search text-3xl text-slate-400"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">No services found</h3>
+                <p class="text-slate-500 mt-2">Try adjusting your search terms</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2026 ServiceHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const servicesGrid = document.getElementById('services-grid');
+            const searchInput = document.getElementById('search-input');
+            const noResults = document.getElementById('no-results');
+
+            let allServices = [];
+
+            try {
+                const res = await fetch('/api/services');
+                allServices = await res.json();
+                renderServices(allServices);
+            } catch (e) {
+                servicesGrid.innerHTML = '<p class="col-span-3 text-center text-red-500">Error loading services.</p>';
+            }
+
+            // Search filter
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = allServices.filter(s =>
+                    s.name.toLowerCase().includes(term) ||
+                    s.description.toLowerCase().includes(term)
+                );
+                renderServices(filtered);
+            });
+
+            function renderServices(services) {
+                servicesGrid.innerHTML = '';
+
+                if (services.length === 0) {
+                    noResults.classList.remove('hidden');
+                } else {
+                    noResults.classList.add('hidden');
+                    services.forEach((s, index) => {
+                        const delayClass = `delay-${Math.min((index + 1) * 100, 500)}`;
+                        const card = document.createElement('div');
+                        card.className = `service-card bg-white rounded-2xl overflow-hidden border border-slate-100 flex flex-col animate-fade-up ${delayClass}`;
+
+                        card.innerHTML = `
+                            <div class="h-48 overflow-hidden relative group">
+                                <img src="${s.image}" alt="${s.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold text-blue-600 shadow-sm">
+                                    $${s.price}
+                                </div>
+                            </div>
+                            <div class="p-6 flex-1 flex flex-col">
+                                <h3 class="text-xl font-bold text-slate-900 mb-2">${s.name}</h3>
+                                <p class="text-slate-600 flex-1 text-sm">${s.description}</p>
+                                <a href="/service-details.html?id=${s.id}" class="mt-6 w-full py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30 text-center">
+                                    Book Now
+                                </a>
+                            </div>
+                        `;
+                        servicesGrid.appendChild(card);
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

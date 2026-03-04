@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved"></i> ServiceHub Admin
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <!-- Injected by JS -->
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <!-- ... -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-32 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8 animate-fade-up">
+                <h1 class="text-3xl font-extrabold text-slate-900">Admin Control Panel</h1>
+                <p class="text-slate-600 mt-2">Manage all service bookings</p>
+            </div>
+
+            <div
+                class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-fade-up delay-100">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 text-slate-700 border-b border-slate-200 text-sm uppercase tracking-wider">
+                                <th class="p-4 font-semibold">ID / Date</th>
+                                <th class="p-4 font-semibold">Customer</th>
+                                <th class="p-4 font-semibold">Service</th>
+                                <th class="p-4 font-semibold">Status</th>
+                                <th class="p-4 font-semibold text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="5" class="py-12 text-center">
+                                    <div class="loader"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 ServiceHub Admin.</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = getUser();
+            if (!user || user.role !== 'admin') {
+                window.location.href = '/login.html';
+                return;
+            }
+            fetchAllBookings();
+        });
+
+        async function fetchAllBookings() {
+            try {
+                const res = await fetch('/api/bookings');
+                const bookings = await res.json();
+
+                const tbody = document.getElementById('admin-table-body');
+                tbody.innerHTML = '';
+
+                if (bookings.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-500">No bookings completely.</td></tr>';
+                    return;
+                }
+
+                // Sort newest first
+                bookings.reverse().forEach(b => {
+                    let statusColor = 'bg-yellow-100 text-yellow-700'; // Pending
+                    if (b.status === 'Completed') statusColor = 'bg-green-100 text-green-700';
+                    if (b.status === 'Cancelled') statusColor = 'bg-red-100 text-red-700';
+
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-slate-50 transition-colors group';
+
+                    row.innerHTML = `
+                        <td class="p-4 align-top">
+                            <div class="font-mono text-xs text-slate-400 mb-1">#${b.id.slice(-6)}</div>
+                            <div class="text-sm font-medium text-slate-900">${b.date}</div>
+                            <div class="text-xs text-slate-500">${b.time}</div>
+                        </td>
+                        <td class="p-4 align-top">
+                            <div class="font-bold text-slate-900">${b.name}</div>
+                            <div class="text-sm text-slate-600">${b.phone}</div>
+                            <div class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot"></i> ${b.address}</div>
+                        </td>
+                        <td class="p-4 align-top">
+                            <div class="font-bold text-slate-900">${b.serviceName}</div>
+                            <div class="text-sm font-semibold text-blue-600">$${b.price}</div>
+                        </td>
+                        <td class="p-4 align-top">
+                            <select onchange="updateStatus('${b.id}', this.value)" class="text-xs font-bold px-2 py-1 rounded-md border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer ${statusColor}">
+                                <option value="Pending" ${b.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Completed" ${b.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                <option value="Cancelled" ${b.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td class="p-4 align-top text-right">
+                            <button onclick="deleteBooking('${b.id}')" class="text-slate-400 hover:text-red-500 transition-colors p-2" title="Delete Booking">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (e) {
+                showToast('Error loading bookings', 'error');
+            }
+        }
+
+        window.updateStatus = async function (bookingId, status) {
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                if (res.ok) {
+                    showToast('Status updated');
+                    fetchAllBookings(); // Reload to refresh colors
+                } else {
+                    showToast('Update failed', 'error');
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        window.deleteBooking = async function (bookingId) {
+            if (!confirm('Are you absolutely sure you want to permanently delete this booking?')) return;
+
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}`, {
+                    method: 'DELETE'
+                });
+
+                if (res.ok) {
+                    showToast('Booking deleted');
+                    fetchAllBookings();
+                } else {
+                    showToast('Failed to delete', 'error');
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

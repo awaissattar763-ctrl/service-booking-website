@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack"></i> ServiceHub
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <!-- Injected by JS -->
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <!-- ... -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-32 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 animate-fade-up">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-slate-900">My Dashboard</h1>
+                    <p class="text-slate-600 mt-2">Manage your service appointments</p>
+                </div>
+                <a href="/services.html"
+                    class="mt-4 md:mt-0 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-sm text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Book New Service
+                </a>
+            </div>
+
+            <!-- Bookings Loading State -->
+            <div id="loading" class="flex justify-center py-12">
+                <div class="loader"></div>
+            </div>
+
+            <!-- Bookings List -->
+            <div id="bookings-container" class="space-y-4 hidden animate-fade-up delay-100">
+                <!-- Cards injected here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state"
+                class="hidden text-center py-20 bg-white rounded-3xl border border-slate-200 shadow-sm animate-fade-up delay-100">
+                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-calendar-xmark text-3xl text-slate-400"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">No bookings found</h3>
+                <p class="text-slate-500 mb-6">You haven't booked any services yet.</p>
+                <a href="/services.html"
+                    class="px-6 py-3 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800 transition-colors">
+                    Explore Services
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 ServiceHub.</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = getUser();
+            if (!user) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            if (user.role === 'admin') {
+                window.location.href = '/admin.html';
+                return;
+            }
+
+            fetchBookings(user.id);
+        });
+
+        async function fetchBookings(userId) {
+            try {
+                const res = await fetch(`/api/bookings?userId=${userId}`);
+                const bookings = await res.json();
+
+                document.getElementById('loading').classList.add('hidden');
+
+                if (bookings.length === 0) {
+                    document.getElementById('empty-state').classList.remove('hidden');
+                } else {
+                    const container = document.getElementById('bookings-container');
+                    container.classList.remove('hidden');
+                    container.innerHTML = '';
+
+                    bookings.reverse().forEach(b => {
+                        let statusColor = 'bg-yellow-100 text-yellow-700'; // Pending
+                        if (b.status === 'Completed') statusColor = 'bg-green-100 text-green-700';
+                        if (b.status === 'Cancelled') statusColor = 'bg-red-100 text-red-700';
+
+                        const card = document.createElement('div');
+                        card.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition-shadow';
+
+                        card.innerHTML = `
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <h3 class="text-xl font-bold text-slate-900">${b.serviceName}</h3>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor}">${b.status}</span>
+                                </div>
+                                <div class="text-sm text-slate-500 flex flex-wrap gap-x-6 gap-y-2">
+                                    <span class="flex items-center gap-1"><i class="fa-regular fa-calendar"></i> ${b.date} at ${b.time}</span>
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> ${b.address}</span>
+                                    <span class="flex items-center gap-1 font-semibold text-slate-700"><i class="fa-solid fa-tag"></i> $${b.price}</span>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-auto flex justify-end">
+                                ${b.status === 'Pending' ? `
+                                    <button onclick="cancelBooking('${b.id}')" class="px-5 py-2.5 outline outline-1 outline-red-200 text-red-600 bg-white hover:bg-red-50 font-medium rounded-xl transition-colors text-sm w-full md:w-auto">
+                                        Cancel Booking
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                }
+            } catch (e) {
+                showToast('Error loading bookings', 'error');
+            }
+        }
+
+        window.cancelBooking = async function (bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Cancelled' })
+                });
+
+                if (res.ok) {
+                    showToast('Booking cancelled successfully');
+                    const user = getUser();
+                    fetchBookings(user.id); // refresh
+                } else {
+                    showToast('Failed to cancel booking', 'error');
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

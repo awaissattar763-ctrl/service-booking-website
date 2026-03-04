@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up | ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack"></i> ServiceHub
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <!-- Injected by JS -->
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <!-- ... -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-32 pb-16 flex items-center justify-center">
+        <div class="w-full max-w-md px-4 sm:px-6">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-fade-up">
+
+                <!-- Tab Headers -->
+                <div class="flex border-b border-slate-200">
+                    <button id="tab-login"
+                        class="flex-1 py-4 text-center font-bold text-blue-600 border-b-2 border-blue-600 transition-colors">
+                        Login
+                    </button>
+                    <button id="tab-signup"
+                        class="flex-1 py-4 text-center font-bold text-slate-500 hover:text-slate-900 border-b-2 border-transparent transition-colors">
+                        Sign Up
+                    </button>
+                </div>
+
+                <div class="p-8">
+                    <!-- Login Form -->
+                    <form id="form-login" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
+                            <input type="email" id="login-email" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+                            <input type="password" id="login-password" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                        </div>
+                        <button type="submit"
+                            class="w-full py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30">
+                            Login
+                        </button>
+                    </form>
+
+                    <!-- Sign Up Form (Hidden by default) -->
+                    <form id="form-signup" class="space-y-6 hidden">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Full Name</label>
+                            <input type="text" id="signup-name" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
+                            <input type="email" id="signup-email" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+                            <input type="password" id="signup-password" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Role (For Demo)</label>
+                            <select id="signup-role"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                            <p class="text-xs text-slate-500 mt-2">Select 'Admin' to test the Admin Dashboard.</p>
+                        </div>
+                        <button type="submit"
+                            class="w-full py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30">
+                            Create Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 ServiceHub.</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const formLogin = document.getElementById('form-login');
+            const formSignup = document.getElementById('form-signup');
+
+            function switchTab(to) {
+                if (to === 'login') {
+                    tabLogin.classList.replace('text-slate-500', 'text-blue-600');
+                    tabLogin.classList.replace('border-transparent', 'border-blue-600');
+                    tabSignup.classList.replace('text-blue-600', 'text-slate-500');
+                    tabSignup.classList.replace('border-blue-600', 'border-transparent');
+                    formLogin.classList.remove('hidden');
+                    formSignup.classList.add('hidden');
+                } else {
+                    tabSignup.classList.replace('text-slate-500', 'text-blue-600');
+                    tabSignup.classList.replace('border-transparent', 'border-blue-600');
+                    tabLogin.classList.replace('text-blue-600', 'text-slate-500');
+                    tabLogin.classList.replace('border-blue-600', 'border-transparent');
+                    formSignup.classList.remove('hidden');
+                    formLogin.classList.add('hidden');
+                }
+            }
+
+            if (tab === 'signup') switchTab('signup');
+
+            tabLogin.addEventListener('click', () => switchTab('login'));
+            tabSignup.addEventListener('click', () => switchTab('signup'));
+
+            // Handlers
+            formLogin.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+
+                try {
+                    const res = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        setUser(data.user);
+                        showToast('Login successful!');
+                        setTimeout(() => {
+                            window.location.href = data.user.role === 'admin' ? '/admin.html' : '/dashboard.html';
+                        }, 1000);
+                    } else {
+                        showToast(data.message, 'error');
+                    }
+                } catch (err) {
+                    showToast('Network error', 'error');
+                }
+            });
+
+            formSignup.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('signup-name').value;
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                const role = document.getElementById('signup-role').value;
+
+                try {
+                    const res = await fetch('/api/auth/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, password, role })
+                    });
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        setUser(data.user);
+                        showToast('Registration successful!');
+                        setTimeout(() => {
+                            window.location.href = data.user.role === 'admin' ? '/admin.html' : '/dashboard.html';
+                        }, 1000);
+                    } else {
+                        showToast(data.message, 'error');
+                    }
+                } catch (err) {
+                    showToast('Network error', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

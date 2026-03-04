@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceHub | Trusted Home Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="antialiased">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack"></i> ServiceHub
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <a href="/" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Home</a>
+                    <a href="/services.html" class="text-slate-600 hover:text-blue-600 font-medium transition-colors">Services</a>
+                    <!-- Auth links will be injected here by JS -->
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <a href="/" class="block px-3 py-2 text-base font-medium text-slate-700 hover:text-blue-600 hover:bg-slate-50 rounded-md">Home</a>
+                <a href="/services.html" class="block px-3 py-2 text-base font-medium text-slate-700 hover:text-blue-600 hover:bg-slate-50 rounded-md">Services</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <!-- Decorative blobs -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+            <div class="absolute top-40 left-0 -ml-20 w-72 h-72 bg-cyan-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob delay-200"></div>
+
+            <div class="text-center max-w-3xl mx-auto relative z-10 animate-fade-up">
+                <span class="text-blue-600 font-semibold tracking-wide uppercase text-sm">Professional & Reliable</span>
+                <h1 class="mt-4 text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight">
+                    Book Trusted <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Home Services</span> On Demand
+                </h1>
+                <p class="mt-6 text-xl text-slate-600">
+                    From plumbing to painting, we connect you with top-rated professionals for all your home repair and maintenance needs.
+                </p>
+                <div class="mt-10 flex justify-center gap-4 flex-col sm:flex-row">
+                    <a href="/services.html" class="px-8 py-4 bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2">
+                        Book a Service <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#how-it-works" class="px-8 py-4 bg-white text-slate-700 rounded-full font-semibold border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm">
+                        How it Works
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Preview Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 animate-fade-up">
+                <h2 class="text-3xl font-bold text-slate-900">Popular Services</h2>
+                <p class="mt-4 text-lg text-slate-600">Expert help for your home, whenever you need it.</p>
+            </div>
+
+            <!-- Services Grid container to be populated by JS -->
+            <div id="services-preview-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Loader placeholder -->
+                <div class="col-span-1 md:col-span-2 lg:col-span-3 flex justify-center py-12">
+                    <div class="loader"></div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center animate-fade-up delay-200">
+                <a href="/services.html" class="inline-flex items-center text-blue-600 font-semibold hover:text-blue-700">
+                    View All Services <i class="fa-solid fa-arrow-right ml-2 mt-1"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 animate-fade-up">
+                <h2 class="text-3xl font-bold text-slate-900">How It Works</h2>
+                <p class="mt-4 text-lg text-slate-600">Get your home sorted in 3 simple steps</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
+                <!-- Decorative line for desktop -->
+                <div class="hidden md:block absolute top-12 left-1/6 right-1/6 h-0.5 bg-gradient-to-r from-blue-100 via-blue-300 to-blue-100 z-0"></div>
+
+                <div class="relative z-10 text-center animate-fade-up delay-100">
+                    <div class="w-24 h-24 mx-auto bg-white rounded-2xl shadow-md flex items-center justify-center mb-6 border border-slate-100">
+                        <i class="fa-solid fa-hand-pointer text-4xl text-blue-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">1. Choose a Service</h3>
+                    <p class="text-slate-600">Browse our wide range of professional services and pick what you need.</p>
+                </div>
+
+                <div class="relative z-10 text-center animate-fade-up delay-200">
+                    <div class="w-24 h-24 mx-auto bg-white rounded-2xl shadow-md flex items-center justify-center mb-6 border border-slate-100">
+                        <i class="fa-solid fa-calendar-check text-4xl text-blue-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">2. Book Appointment</h3>
+                    <p class="text-slate-600">Select a convenient date and time. Fill in your details securely.</p>
+                </div>
+
+                <div class="relative z-10 text-center animate-fade-up delay-300">
+                    <div class="w-24 h-24 mx-auto bg-white rounded-2xl shadow-md flex items-center justify-center mb-6 border border-slate-100">
+                        <i class="fa-solid fa-medal text-4xl text-blue-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">3. Get It Done</h3>
+                    <p class="text-slate-600">Our trusted professionals arrive on time and complete the job perfectly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 animate-fade-up">
+                <h2 class="text-3xl font-bold text-slate-900">What Our Customers Say</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-50 p-8 rounded-2xl animate-fade-up delay-100">
+                    <div class="flex text-yellow-400 mb-4">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-700 mb-6">"The AC repair service was incredibly fast and professional. Fixed my issue in under an hour. Highly recommend!"</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center font-bold text-blue-600">SJ</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">Sarah Jenkins</h4>
+                            <p class="text-sm text-slate-500">New York</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-2xl animate-fade-up delay-200">
+                    <div class="flex text-yellow-400 mb-4">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-700 mb-6">"Booked house cleaning for the weekend. They were thorough, on time, and left the place sparkling clean."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center font-bold text-green-600">MR</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">Mike Ross</h4>
+                            <p class="text-sm text-slate-500">Chicago</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-2xl animate-fade-up delay-300">
+                    <div class="flex text-yellow-400 mb-4">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-700 mb-6">"Needed an emergency plumber. Found one easily on ServiceHub. Fantastic service and transparent pricing."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center font-bold text-purple-600">AK</div>
+                        <div>
+                            <h4 class="font-bold text-slate-900">Anna Kim</h4>
+                            <p class="text-sm text-slate-500">San Francisco</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <a href="/" class="text-2xl font-bold text-white flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-house-chimney-crack text-blue-500"></i> ServiceHub
+                    </a>
+                    <p class="text-slate-400 max-w-sm">Making home maintenance simple, reliable, and accessible for everyone.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="/" class="hover:text-blue-400 transition-colors">Home</a></li>
+                        <li><a href="/services.html" class="hover:text-blue-400 transition-colors">Services</a></li>
+                        <li><a href="/login.html" class="hover:text-blue-400 transition-colors">Login</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><i class="fa-solid fa-envelope mr-2"></i> hello@servicehub.com</li>
+                        <li><i class="fa-solid fa-phone mr-2"></i> +1 (555) 123-4567</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-12 pt-8 text-center text-sm text-slate-500">
+                &copy; 2026 ServiceHub. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // Custom logic for index.html (fetch preview services)
+        document.addEventListener('DOMContentLoaded', async () => {
+            const servicesGrid = document.getElementById('services-preview-grid');
+            if(servicesGrid) {
+                try {
+                    const res = await fetch('/api/services');
+                    const services = await res.json();
+                    
+                    // Show only first 3 services for preview
+                    const previewServies = services.slice(0, 3);
+                    
+                    servicesGrid.innerHTML = ''; // Clear loader
+                    
+                    previewServies.forEach((s, index) => {
+                        const delayClass = `delay-${(index+1)*100}`;
+                        const card = document.createElement('div');
+                        card.className = `service-card bg-white rounded-2xl overflow-hidden border border-slate-100 flex flex-col animate-fade-up ${delayClass}`;
+                        
+                        card.innerHTML = `
+                            <div class="h-48 overflow-hidden relative group">
+                                <img src="${s.image}" alt="${s.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold text-blue-600 shadow-sm">
+                                    $${s.price}
+                                </div>
+                            </div>
+                            <div class="p-6 flex-1 flex flex-col">
+                                <h3 class="text-xl font-bold text-slate-900 mb-2">${s.name}</h3>
+                                <p class="text-slate-600 flex-1 text-sm line-clamp-2">${s.description}</p>
+                                <a href="/service-details.html?id=${s.id}" class="mt-6 w-full py-3 bg-blue-50 text-blue-600 font-semibold rounded-xl hover:bg-blue-600 hover:text-white transition-colors text-center">
+                                    Book Now
+                                </a>
+                            </div>
+                        `;
+                        servicesGrid.appendChild(card);
+                    });
+                } catch(e) {
+                    servicesGrid.innerHTML = '<p class="col-span-3 text-center text-red-500">Error loading services.</p>';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Service | ServiceHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack"></i> ServiceHub
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
+                    <!-- Injected by JS -->
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3" id="mobile-nav-links">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-32 pb-16 flex items-center justify-center min-h-[80vh]">
+        <div class="max-w-3xl w-full px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-fade-up">
+
+                <div class="p-8 md:p-12">
+                    <div class="text-center mb-10">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-calendar-check text-3xl text-blue-600"></i>
+                        </div>
+                        <h1 class="text-3xl font-extrabold text-slate-900">Book Appointment</h1>
+                        <p class="text-slate-600 mt-2">Selected Service: <span id="selected-service-name"
+                                class="font-bold text-slate-800">Loading...</span></p>
+                    </div>
+
+                    <form id="booking-form" class="space-y-6">
+                        <input type="hidden" id="serviceId" name="serviceId">
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Name -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Full Name</label>
+                                <input type="text" id="name" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                            </div>
+                            <!-- Phone -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Phone Number</label>
+                                <input type="tel" id="phone" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Service Address</label>
+                            <textarea id="address" rows="3" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Date -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Preferred Date</label>
+                                <input type="date" id="date" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                            </div>
+                            <!-- Time -->
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Preferred Time</label>
+                                <input type="time" id="time" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+                            <div class="text-xl font-bold text-slate-900">
+                                Total: $<span id="total-price">...</span>
+                            </div>
+                            <button type="submit" id="submit-btn"
+                                class="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/30 flex items-center gap-2">
+                                Confirm Booking <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Success State (Hidden initially) -->
+                    <div id="success-state" class="hidden text-center py-10 animate-fade-up">
+                        <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fa-solid fa-check text-5xl text-green-500"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-slate-900 mb-4">Booking Confirmed!</h2>
+                        <p class="text-slate-600 mb-8 max-w-md mx-auto">Your service appointment has been successfully
+                            scheduled. You can view the details in your dashboard.</p>
+                        <a href="/dashboard.html"
+                            class="inline-block px-8 py-4 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all shadow-lg">
+                            Go to Dashboard
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 ServiceHub.</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const serviceId = urlParams.get('serviceId');
+
+            if (!serviceId) {
+                window.location.href = '/services.html';
+                return;
+            }
+
+            // Let's populate user details if logged in
+            const user = getUser();
+            if (user) {
+                document.getElementById('name').value = user.name || '';
+            }
+
+            try {
+                const res = await fetch('/api/services');
+                const services = await res.json();
+                const service = services.find(s => s.id == serviceId);
+
+                if (service) {
+                    document.getElementById('selected-service-name').textContent = service.name;
+                    document.getElementById('total-price').textContent = service.price;
+                    document.getElementById('serviceId').value = service.id;
+                } else {
+                    showToast('Service not found', 'error');
+                }
+            } catch (e) {
+                showToast('Error loading service', 'error');
+            }
+
+            // Set min date to today
+            const dateInput = document.getElementById('date');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+
+            const form = document.getElementById('booking-form');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const btn = document.getElementById('submit-btn');
+                btn.disabled = true;
+                btn.innerHTML = '<div class="loader aspect-square h-5 w-5 border-2 border-white border-t-transparent mx-auto"></div>';
+
+                const payload = {
+                    userId: user ? user.id : 'guest_' + Date.now(),
+                    name: document.getElementById('name').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    serviceId: document.getElementById('serviceId').value,
+                    date: dateInput.value,
+                    time: document.getElementById('time').value
+                };
+
+                try {
+                    const res = await fetch('/api/bookings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await res.json();
+
+                    if (res.ok) {
+                        form.classList.add('hidden');
+                        document.getElementById('success-state').classList.remove('hidden');
+                        showToast('Booking Created Notification Sent!');
+                    } else {
+                        showToast(result.message || 'Booking failed', 'error');
+                        btn.disabled = false;
+                        btn.innerHTML = 'Confirm Booking <i class="fa-solid fa-arrow-right"></i>';
+                    }
+                } catch (error) {
+                    showToast('Network error', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Confirm Booking <i class="fa-solid fa-arrow-right"></i>';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
